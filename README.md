@@ -150,6 +150,13 @@ cargo test
 The tests run against a mock Twitch (OAuth, Helix, EventSub) and a fake slashcheer-irc websocket server, so they
 need no network or credentials.
 
+### Lint
+
+Code comments are banned. `node lint/cli.mjs` (run in CI) enforces that and the
+platform's other rules. `lint/baseline.json` is today's debt: it only goes down
+(`node lint/cli.mjs --ratchet`). `lint/cli.mjs`, `rules.mjs` and `scan.mjs` are copies of
+slashcheer-dev/infrastructure's `lint/`: change them there.
+
 ## Layout
 
 ```
