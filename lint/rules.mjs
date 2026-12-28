@@ -70,12 +70,16 @@ export const RULES = {
     says: 'Identity fails closed: accept only email_verified === true, never "not false"',
     file: (f) => (script(f) && !TEST.test(f.path) ? lines(f.bare, /\b\w*verified\s*(===|!==|==|!=)\s*false\b/gi) : []),
   },
+  'own-session-key': {
+    says: 'A Worker signs with its own SESSION_SECRET: a key made from another credential is shared by every Worker that holds it',
+    file: (f, config) => (server(f, config) ? lines(f.code, /\b(importKey|encode|createHmac|createSecretKey|deriveKey|signingKey|seal|open)\s*\([^;]*?\b\w*(CLIENT_SECRET|API_TOKEN|API_KEY)\b/g) : []),
+  },
   'mail-results': {
     says: 'Mail.sendMany answers { ok, results }: read .results, and keep the test stand-in the same shape',
     file: (f) => {
       if (!script(f)) return [];
       const calls = lines(f.bare, /\.sendMany\s*\(/g);
-      return calls.length && !/\bsendMany\b[^;]*\)\)\??\.results\b|\b(answer|answers|reply|response)\??\.results\b|\{[^{}]*\bresults\b[^{}]*\}\s*=\s*await\s+[\w.?]*sendMany\b/.test(f.bare) ? calls : [];
+      return calls.length && !/\banswersOf\s*\(|\bsendMany\b[^;]*\)\)\??\.results\b|\b(answer|answers|reply|response)\??\.results\b|\{[^{}]*\bresults\b[^{}]*\}\s*=\s*await\s+[\w.?]*sendMany\b/.test(f.bare) ? calls : [];
     },
   },
   'guarded-decode': {
